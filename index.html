@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pre-Check · Vertriebstraining</title>
+<style>
+  :root{
+    --navy:#15314B;
+    --terracotta:#E57C68;
+    --greybrown:#8B8178;
+    --lightbg:#F7F5F2;
+    --divider:#E3DFD9;
+    --page:#FAF9F7;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    background:var(--page);
+    color:#2A2A2A;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    padding:32px 16px 80px;
+  }
+  .sheet{
+    max-width:760px;
+    margin:0 auto;
+    background:#fff;
+    border:1px solid var(--divider);
+    border-radius:10px;
+    padding:40px 36px 36px;
+    box-shadow:0 2px 18px rgba(21,49,75,0.06);
+  }
+  .eyebrow{
+    text-align:center;
+    color:var(--terracotta);
+    font-weight:700;
+    letter-spacing:.08em;
+    font-size:13px;
+    margin:0 0 10px;
+  }
+  h1{
+    text-align:center;
+    color:var(--navy);
+    font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+    font-size:28px;
+    margin:0 0 10px;
+    line-height:1.25;
+  }
+  .subtitle{
+    text-align:center;
+    color:var(--greybrown);
+    font-style:italic;
+    font-size:15px;
+    margin:0 0 28px;
+  }
+  .refbox{
+    background:var(--lightbg);
+    border:1px solid var(--divider);
+    border-radius:8px;
+    padding:18px 20px;
+    margin-bottom:26px;
+  }
+  .refbox .hint{
+    font-size:13px;
+    color:var(--greybrown);
+    margin:0 0 14px;
+  }
+  .field{ margin-bottom:14px; }
+  .field:last-child{ margin-bottom:0; }
+  label.fieldlabel{
+    display:block;
+    font-weight:700;
+    color:var(--navy);
+    font-size:14px;
+    margin-bottom:5px;
+  }
+  label.fieldlabel .opt{
+    font-weight:400;
+    color:var(--greybrown);
+    font-size:12px;
+  }
+  input[type=text]{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--divider);
+    border-radius:6px;
+    font-size:15px;
+    font-family:inherit;
+    background:#fff;
+  }
+  input[type=text]:focus{ outline:2px solid var(--terracotta); outline-offset:1px; border-color:var(--terracotta); }
+  p.lead{ font-size:15px; line-height:1.6; }
+  p.instruction{ font-size:15px; font-weight:600; color:var(--navy); margin:28px 0 14px; }
+  .item{
+    border-bottom:1px solid var(--divider);
+    padding:18px 0;
+  }
+  .item:first-of-type{ border-top:1px solid var(--divider); }
+  .item-text{ font-size:15px; margin-bottom:14px; }
+  .item-text .num{ color:var(--terracotta); font-weight:700; margin-right:4px; }
+  .item.unanswered .item-text{ color:#8A2A2A; }
+  .scale-row{ display:flex; align-items:center; gap:12px; }
+  .scale-caption{ font-size:11px; color:var(--greybrown); flex:0 0 74px; }
+  .scale-caption.right{ text-align:right; }
+  .slider-wrap{ flex:1; display:flex; align-items:center; gap:12px; }
+  input[type=range]{
+    flex:1;
+    -webkit-appearance:none;
+    appearance:none;
+    height:6px;
+    border-radius:3px;
+    background:var(--divider);
+    outline:none;
+    cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    appearance:none;
+    width:22px; height:22px;
+    border-radius:50%;
+    background:var(--navy);
+    border:3px solid #fff;
+    box-shadow:0 0 0 1px var(--navy);
+    cursor:pointer;
+    margin-top:0;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:22px; height:22px;
+    border-radius:50%;
+    background:var(--navy);
+    border:3px solid #fff;
+    box-shadow:0 0 0 1px var(--navy);
+    cursor:pointer;
+  }
+  input[type=range]::-moz-range-track{
+    height:6px;
+    border-radius:3px;
+    background:transparent;
+  }
+  input[type=range].untouched::-webkit-slider-thumb{ background:#fff; box-shadow:0 0 0 1px var(--greybrown); }
+  input[type=range].untouched::-moz-range-thumb{ background:#fff; box-shadow:0 0 0 1px var(--greybrown); }
+  input[type=range]:focus-visible{ outline:2px solid var(--terracotta); outline-offset:3px; }
+  .scale-value{
+    flex:0 0 34px;
+    text-align:center;
+    font-weight:700;
+    font-size:14px;
+    color:#fff;
+    background:var(--navy);
+    border-radius:6px;
+    padding:4px 0;
+  }
+  .scale-value.untouched{ background:var(--lightbg); color:var(--greybrown); border:1px solid var(--divider); }
+  @media (max-width:520px){
+    .scale-caption{ display:none; }
+    .sheet{ padding:26px 18px 28px; }
+  }
+  .openq{ margin-top:30px; }
+  .openq .q{
+    border-left:4px solid var(--navy);
+    background:var(--lightbg);
+    padding:12px 16px;
+    border-radius:0 6px 6px 0;
+    font-style:italic;
+    color:var(--navy);
+    font-size:15px;
+    margin-bottom:10px;
+  }
+  textarea{
+    width:100%;
+    min-height:80px;
+    padding:10px 12px;
+    border:1px solid var(--divider);
+    border-radius:6px;
+    font-family:inherit;
+    font-size:15px;
+    resize:vertical;
+  }
+  textarea:focus{ outline:2px solid var(--terracotta); outline-offset:1px; border-color:var(--terracotta); }
+  .actions{
+    margin-top:34px;
+    padding-top:24px;
+    border-top:1px solid var(--divider);
+  }
+  .actions .msg{ font-size:13px; color:var(--greybrown); margin-bottom:16px; }
+  .btnrow{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  button{
+    font-family:inherit;
+    font-size:14px;
+    font-weight:700;
+    border-radius:7px;
+    padding:13px 26px;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+  button.primary{ background:var(--navy); color:#fff; }
+  button.primary:hover{ background:#0e2438; }
+  .fallback-links{ font-size:12.5px; color:var(--greybrown); margin-top:12px; }
+  .fallback-links a{ color:var(--navy); cursor:pointer; text-decoration:underline; }
+  .status{
+    margin-top:16px;
+    font-size:14px;
+    padding:12px 14px;
+    border-radius:6px;
+    display:none;
+  }
+  .status.ok{ display:block; background:#EAF4EC; color:#1F5A32; border:1px solid #BFE0C6; }
+  .status.error{ display:block; background:#FBEAEA; color:#8A2A2A; border:1px solid #F0C3C3; }
+  .receipt{ margin-top:18px; display:none; }
+  .receipt textarea{ min-height:220px; font-size:12.5px; font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--lightbg); }
+  .receipt .label{ font-size:13px; color:var(--greybrown); margin-bottom:6px; }
+  footer{
+    max-width:760px;
+    margin:22px auto 0;
+    text-align:center;
+    font-size:12px;
+    color:var(--greybrown);
+  }
+  details.howto{
+    max-width:760px;
+    margin:34px auto 0;
+    font-size:13px;
+    color:var(--greybrown);
+    background:#fff;
+    border:1px dashed var(--divider);
+    border-radius:8px;
+    padding:14px 18px;
+  }
+  details.howto summary{ cursor:pointer; font-weight:700; color:var(--navy); }
+  details.howto p{ line-height:1.6; }
+  details.howto code{ background:var(--lightbg); padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+
+<form class="sheet" id="precheck-form" novalidate>
+  <p class="eyebrow">PRE-CHECK · VERTRIEBSTRAINING</p>
+  <h1>Vertrieb wollen. Vertrieb können. Vertrieb machen.</h1>
+  <p class="subtitle">Persönliche Standortbestimmung vor dem 2-Tage-Training – anonym</p>
+
+  <div class="refbox">
+    <p class="hint">Deine Antworten sind anonym. Es wird nur festgehalten, für welchen Auftraggeber und welche Veranstaltung sie gelten – kein Name. Hinweis zum Mailversand: Dein E-Mail-Programm zeigt beim Absenden aus technischen Gründen deine Absenderadresse an. B² Consulting sichert zu, diese Absenderadresse nicht zu speichern, nicht auszuwerten und nicht mit deinen Antworten zu verknüpfen – ausgewertet wird ausschließlich der anonyme Inhalt. Wer ganz sichergehen möchte, nutzt stattdessen „Antworten kopieren" oder „Als Textdatei herunterladen" und gibt die Datei auf einem anderen, anonymen Weg ab.</p>
+    <div class="field">
+      <label class="fieldlabel" for="auftraggeber">Auftraggeber (Unternehmen)</label>
+      <input type="text" id="auftraggeber" required placeholder="z. B. Musterfirma GmbH">
+    </div>
+    <div class="field">
+      <label class="fieldlabel" for="veranstaltung">Veranstaltung / Termin</label>
+      <input type="text" id="veranstaltung" required placeholder="z. B. Vertriebstraining 24.–25.09.2026">
+    </div>
+    <div class="field">
+      <label class="fieldlabel" for="kuerzel">Persönliches Kürzel <span class="opt">(optional)</span></label>
+      <input type="text" id="kuerzel" placeholder="frei wählbar, z. B. Initialen + Zahl">
+      <p class="hint" style="margin-top:6px;margin-bottom:0;">Nur nötig, falls du beim Follow-up nach 4 Wochen mit demselben, wiedererkennbaren Kürzel erneut vergleichen möchtest. Sonst einfach leer lassen – dann bleibt deine Antwort vollständig anonym.</p>
+    </div>
+  </div>
+
+  <p class="lead">Bevor wir gemeinsam ins Training starten, geht es hier um eine ehrliche Standortbestimmung – nicht um eine Bewertung. Die Antworten aller Teilnehmenden fließen zusammengefasst als echtes Übungsmaterial in die zwei Trainingstage ein. Es gibt kein „richtig" oder „falsch" – je ehrlicher deine Einschätzung, desto wertvoller für dich selbst und die Gruppe.</p>
+
+  <p class="instruction">Bitte bewerte die folgenden Aussagen jeweils auf einer Skala von 1 (trifft nicht zu) bis 10 (trifft voll zu):</p>
+
+  <div id="items"></div>
+
+  <div class="openq">
+    <p class="q">Was hält dich aktuell am stärksten von mehr Vertrieb ab?</p>
+    <textarea id="open1" placeholder="Deine Antwort ..."></textarea>
+  </div>
+  <div class="openq">
+    <p class="q">Was müsste nach den zwei Tagen anders sein, damit sich das Training für dich gelohnt hat?</p>
+    <textarea id="open2" placeholder="Deine Antwort ..."></textarea>
+  </div>
+
+  <div class="actions">
+    <p class="msg">Deine Antworten gehen an B² Consulting. Eine technisch sichtbare Absenderadresse beim Mailversand wird von B² Consulting nicht gespeichert oder ausgewertet – zugesichert wird die Auswertung ausschließlich des anonymen Inhalts. Wer lieber ganz auf Nummer sicher geht, nutzt „Antworten kopieren" oder „Als Textdatei herunterladen".</p>
+    <div class="btnrow">
+      <button type="button" class="primary" id="btn-send">Absenden</button>
+    </div>
+    <p class="fallback-links">Alternativ: <a id="btn-copy">Antworten kopieren</a> · <a id="btn-download">Als Textdatei herunterladen</a></p>
+    <div class="status" id="status"></div>
+    <div class="receipt" id="receipt">
+      <p class="label">Zusammenfassung deiner Antworten (zur eigenen Kontrolle bzw. zum manuellen Einfügen in eine E-Mail):</p>
+      <textarea id="receipt-text" readonly></textarea>
+    </div>
+  </div>
+</form>
+
+<footer>B² Consulting – Marc Bredenwischer · Hildegard-Schäfer-Str. 6a · 55543 Bad Kreuznach</footer>
+
+<details class="howto">
+  <summary>Hinweise für den Versender</summary>
+  <p>Diese Seite ist eine einzelne, in sich geschlossene HTML-Datei ohne Server und ohne Datenbank im Hintergrund – sie läuft komplett im Browser der Teilnehmenden.</p>
+  <p><strong>Zur Anonymität:</strong> „Absenden" öffnet das E-Mail-Programm des Teilnehmenden mit einer vorausgefüllten Nachricht an <code>marc@bredenwischer-consulting.de</code>. Technisch bedingt zeigt das Mailprogramm dabei die persönliche Absenderadresse des Teilnehmenden an – das lässt sich clientseitig nicht verhindern. Die Anonymität wird hier daher nicht technisch, sondern organisatorisch zugesichert: <strong>bitte die Absenderadresse eingehender Pre-Check-Mails grundsätzlich nicht speichern, nicht notieren und nicht mit den Antworten verknüpfen</strong> – nur den Inhalt auswerten, die Mail danach zeitnah löschen. Diese Zusicherung steht auch so im Formulartext für die Teilnehmenden.</p>
+  <p>Für Teilnehmende, die auch auf diese organisatorische Zusicherung nicht vertrauen möchten oder kein Mailprogramm eingerichtet haben, stehen zusätzlich zur Verfügung: <strong>„Antworten kopieren"</strong> (kopiert die Zusammenfassung in die Zwischenablage, z. B. zum Einfügen in eine E-Mail oder ein anonymes Sammelformular) und <strong>„Als Textdatei herunterladen"</strong> (speichert die Antworten als <code>.txt</code>-Datei lokal, z. B. zur anonymen Abgabe über einen Sammelordner/USB-Stick statt per persönlicher E-Mail).</p>
+  <p>Die Empfänger-Adresse ist im Quelltext dieser Datei fest hinterlegt (Konstante <code>RECIPIENT_EMAIL</code> ganz oben im Script) und kann dort pro Kunde/Veranstaltung angepasst werden.</p>
+  <p>Da jede Einreichung als einzelne E-Mail/Datei ankommt, ist für die Auswertung mehrerer Teilnehmender ein manuelles Zusammenführen nötig (z. B. in einer Tabelle) – bei Bedarf kann das auf Zuruf unterstützt werden.</p>
+</details>
+
+<script>
+(function(){
+  "use strict";
+
+  // Empfänger-Adresse für "Absenden". Pro Kunde/Veranstaltung bei Bedarf anpassen.
+  var RECIPIENT_EMAIL = "marc@bredenwischer-consulting.de";
+
+  var ITEMS = [
+    "Ich weiß, warum Vertrieb für uns aktuell wichtig ist.",
+    "Ich kenne meine Vertriebsziele.",
+    "Ich weiß, welche Kunden ich entwickeln soll.",
+    "Ich weiß, welche Neukunden relevant sind.",
+    "Ich weiß, welche meiner Kunden bzw. Zielkunden aktuell Priorität haben.",
+    "Ich spreche Kunden aktiv auf zusätzliche Bedarfe an.",
+    "Neukundenansprache fällt mir leicht.",
+    "Ich kann unseren Kundennutzen überzeugend und mit einem konkreten Beispiel formulieren.",
+    "Ich verhandle Preise und Konditionen selbstbewusst, ohne vorschnell nachzugeben.",
+    "Ich komme nach einer Absage schnell wieder in Bewegung, statt lange daran hängenzubleiben.",
+    "Ich habe feste Zeitfenster für Vertriebsaktivitäten in meinem Kalender.",
+    "Ich weiß, welche Vertriebsaktivitäten von mir erwartet werden.",
+    "Ich nutze CRM/Systeme konsequent.",
+    "Ich weiß, wie KI mich im Vertrieb unterstützen kann.",
+    "Ich freue mich auf vertriebliche Aktivitäten.",
+    "Ich frage aktiv nach dem, was der Kunde wirklich braucht – auch nach nicht offen genannten Themen wie Sicherheitsbedürfnis oder Vertrauen."
+  ];
+
+  function escapeHtml(s){
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function updateSliderFill(input){
+    var pct = ((input.value - 1) / 9) * 100;
+    if (input.classList.contains("untouched")){
+      input.style.background = "var(--divider)";
+    } else {
+      input.style.background = "linear-gradient(to right, var(--navy) 0%, var(--navy) " + pct + "%, var(--divider) " + pct + "%, var(--divider) 100%)";
+    }
+  }
+
+  var itemsContainer = document.getElementById("items");
+  ITEMS.forEach(function(text, idx){
+    var n = idx + 1;
+    var item = document.createElement("div");
+    item.className = "item";
+    item.id = "item" + n;
+
+    var itemText = document.createElement("div");
+    itemText.className = "item-text";
+    itemText.innerHTML = '<span class="num">' + n + '.</span>' + escapeHtml(text);
+    item.appendChild(itemText);
+
+    var row = document.createElement("div");
+    row.className = "scale-row";
+
+    var left = document.createElement("span");
+    left.className = "scale-caption";
+    left.textContent = "trifft nicht zu";
+    row.appendChild(left);
+
+    var wrap = document.createElement("div");
+    wrap.className = "slider-wrap";
+
+    var slider = document.createElement("input");
+    slider.type = "range";
+    slider.min = "1";
+    slider.max = "10";
+    slider.step = "1";
+    slider.value = "5";
+    slider.className = "untouched";
+    slider.id = "q" + n;
+    slider.setAttribute("aria-label", text);
+
+    var valueBadge = document.createElement("span");
+    valueBadge.className = "scale-value untouched";
+    valueBadge.id = "q" + n + "-value";
+    valueBadge.textContent = "–";
+
+    slider.addEventListener("input", function(){
+      slider.classList.remove("untouched");
+      slider.dataset.touched = "true";
+      valueBadge.classList.remove("untouched");
+      valueBadge.textContent = slider.value;
+      item.classList.remove("unanswered");
+      updateSliderFill(slider);
+    });
+
+    updateSliderFill(slider);
+
+    wrap.appendChild(slider);
+    wrap.appendChild(valueBadge);
+    row.appendChild(wrap);
+
+    var right = document.createElement("span");
+    right.className = "scale-caption right";
+    right.textContent = "trifft voll zu";
+    row.appendChild(right);
+
+    item.appendChild(row);
+    itemsContainer.appendChild(item);
+  });
+
+  var form = document.getElementById("precheck-form");
+  var statusEl = document.getElementById("status");
+  var receiptWrap = document.getElementById("receipt");
+  var receiptText = document.getElementById("receipt-text");
+
+  function showStatus(kind, msg){
+    statusEl.className = "status " + kind;
+    statusEl.textContent = msg;
+  }
+
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+
+  function buildSummary(){
+    var auftraggeber = document.getElementById("auftraggeber").value.trim();
+    var veranstaltung = document.getElementById("veranstaltung").value.trim();
+    var kuerzel = document.getElementById("kuerzel").value.trim();
+    var open1 = document.getElementById("open1").value.trim();
+    var open2 = document.getElementById("open2").value.trim();
+
+    var now = new Date();
+    var stamp = now.getFullYear() + "-" + pad(now.getMonth()+1) + "-" + pad(now.getDate()) +
+                " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+
+    var lines = [];
+    lines.push("PRE-CHECK – VERTRIEBSTRAINING (anonym)");
+    lines.push("Auftraggeber: " + auftraggeber);
+    lines.push("Veranstaltung/Termin: " + veranstaltung);
+    lines.push("Persönliches Kürzel: " + (kuerzel ? kuerzel : "(kein Kürzel angegeben)"));
+    lines.push("Eingereicht am: " + stamp);
+    lines.push("");
+    lines.push("Bewertungen (1 = trifft nicht zu … 10 = trifft voll zu):");
+    for (var i = 0; i < ITEMS.length; i++){
+      var n = i + 1;
+      var slider = document.getElementById("q" + n);
+      var answered = slider.dataset.touched === "true";
+      lines.push(n + ". " + ITEMS[i] + " -> " + (answered ? slider.value : "(nicht beantwortet)"));
+    }
+    lines.push("");
+    lines.push("Offene Frage 1: Was hält dich aktuell am stärksten von mehr Vertrieb ab?");
+    lines.push(open1 ? open1 : "(keine Angabe)");
+    lines.push("");
+    lines.push("Offene Frage 2: Was müsste nach den zwei Tagen anders sein, damit sich das Training für dich gelohnt hat?");
+    lines.push(open2 ? open2 : "(keine Angabe)");
+
+    return { text: lines.join("\n"), auftraggeber: auftraggeber, veranstaltung: veranstaltung };
+  }
+
+  function validate(){
+    var ok = form.reportValidity();
+
+    var firstUnanswered = null;
+    for (var i = 0; i < ITEMS.length; i++){
+      var n = i + 1;
+      var slider = document.getElementById("q" + n);
+      var item = document.getElementById("item" + n);
+      var answered = slider.dataset.touched === "true";
+      item.classList.toggle("unanswered", !answered);
+      if (!answered && !firstUnanswered) firstUnanswered = item;
+    }
+
+    if (!ok){
+      showStatus("error", "Bitte fülle Auftraggeber und Veranstaltung aus – die fehlenden Felder sind markiert.");
+      return false;
+    }
+    if (firstUnanswered){
+      showStatus("error", "Bitte bewerte alle 16 Aussagen – unbeantwortete Regler sind rot markiert.");
+      firstUnanswered.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    return true;
+  }
+
+  function sanitizeFilename(s){
+    return s.replace(/[^a-z0-9äöüß_\-]+/gi, "_").replace(/_+/g,"_").replace(/^_|_$/g,"");
+  }
+
+  document.getElementById("btn-send").addEventListener("click", function(){
+    if (!validate()) return;
+    var data = buildSummary();
+    var subject = "Pre-Check – " + data.auftraggeber + " – " + data.veranstaltung;
+    var body = data.text;
+    var mailto = "mailto:" + encodeURIComponent(RECIPIENT_EMAIL) +
+                 "?subject=" + encodeURIComponent(subject) +
+                 "&body=" + encodeURIComponent(body);
+
+    receiptText.value = data.text;
+    receiptWrap.style.display = "block";
+
+    if (encodeURIComponent(body).length > 1500){
+      showStatus("ok", "Deine Antworten sind unten als Text sichtbar. Da der Text recht lang ist, öffnet sich dein Mailprogramm eventuell mit gekürztem Inhalt – bitte notfalls „Antworten kopieren“ nutzen und den Text vor dem Senden in die E-Mail einfügen.");
+    } else {
+      showStatus("ok", "Dein E-Mail-Programm sollte sich jetzt mit einer vorausgefüllten Nachricht öffnen. Falls nicht: nutze „Antworten kopieren“ oder den Download.");
+    }
+    window.location.href = mailto;
+  });
+
+  document.getElementById("btn-copy").addEventListener("click", function(){
+    if (!validate()) return;
+    var data = buildSummary();
+    receiptText.value = data.text;
+    receiptWrap.style.display = "block";
+
+    function fallbackCopy(){
+      receiptText.focus();
+      receiptText.select();
+      try { document.execCommand("copy"); } catch(e){}
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(data.text).then(function(){
+        showStatus("ok", "Antworten in die Zwischenablage kopiert – jetzt z. B. in eine E-Mail einfügen und an " + RECIPIENT_EMAIL + " senden.");
+      }).catch(function(){
+        fallbackCopy();
+        showStatus("ok", "Antworten sind unten markiert – bitte manuell kopieren (Strg/Cmd+C).");
+      });
+    } else {
+      fallbackCopy();
+      showStatus("ok", "Antworten sind unten markiert – bitte manuell kopieren (Strg/Cmd+C).");
+    }
+  });
+
+  document.getElementById("btn-download").addEventListener("click", function(){
+    if (!validate()) return;
+    var data = buildSummary();
+    receiptText.value = data.text;
+    receiptWrap.style.display = "block";
+
+    var blob = new Blob([data.text], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var fname = "PreCheck_" + sanitizeFilename(data.auftraggeber) + "_" + sanitizeFilename(data.veranstaltung) + ".txt";
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+
+    showStatus("ok", "Datei „" + fname + "“ wurde heruntergeladen – kann z. B. anonym über einen Sammelordner/USB-Stick abgegeben werden.");
+  });
+
+})();
+</script>
+
+</body>
+</html>
